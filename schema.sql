@@ -348,7 +348,7 @@ BEGIN
         NEW.id,
         NEW.email,
         COALESCE(NULLIF(NEW.raw_user_meta_data->>'full_name', ''), split_part(NEW.email, '@', 1)),
-        COALESCE(NULLIF(NEW.raw_user_meta_data->>'role', '')::public.user_role_enum, 'customer'::public.user_role_enum)
+        'customer'::public.user_role_enum
     );
     RETURN NEW;
 END;
@@ -1866,7 +1866,7 @@ CREATE POLICY "Users manage own orders" ON "public"."orders" FOR SELECT USING ((
 
 
 
-CREATE POLICY "Users manage own profile" ON "public"."profiles" USING ((("id" = "auth"."uid"()) OR ("public"."current_user_role"() = 'admin'::"public"."user_role_enum")));
+CREATE POLICY "Users manage own profile" ON "public"."profiles" USING ((("id" = "auth"."uid"()) OR ("public"."current_user_role"() = 'admin'::"public"."user_role_enum"))) WITH CHECK ((("public"."current_user_role"() = 'admin'::"public"."user_role_enum") OR (("id" = "auth"."uid"()) AND ("role" = "public"."current_user_role"()))));
 
 
 
@@ -2101,8 +2101,7 @@ GRANT USAGE ON SCHEMA "public" TO "service_role";
 
 
 
-GRANT ALL ON FUNCTION "public"."allocate_fefo"("p_order_id" integer) TO "anon";
-GRANT ALL ON FUNCTION "public"."allocate_fefo"("p_order_id" integer) TO "authenticated";
+REVOKE ALL ON FUNCTION "public"."allocate_fefo"("p_order_id" integer) FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."allocate_fefo"("p_order_id" integer) TO "service_role";
 
 
